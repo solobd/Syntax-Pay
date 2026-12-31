@@ -110,7 +110,7 @@ final class ApiController
     {
         self::ok([
             'name' => SettingsRepository::siteName(),
-            'version' => '1.4.1',
+            'version' => '1.4.2',
             'status' => SettingsRepository::maintenanceMode() ? 'maintenance' : 'ok',
             'time' => date('c'),
         ]);

@@ -51,7 +51,7 @@
         </td>
         <td class="mono" data-label="TrxID"><?= e($p['trx_id'] ?? '-') ?></td>
         <td data-label="Status"><span class="badge badge-<?= e($p['status']) ?>"><?= e($p['status']) ?></span></td>
-        <td class="muted small" data-label="Created"><span class="nowrap"><?= e(substr((string) $p['created_at'], 0, 10)) ?></span> <span class="nowrap"><?= e(substr((string) $p['created_at'], 11)) ?></span></td>
+        <td class="muted small nowrap" data-label="Created"><?= e(fmt_dt($p['created_at'] ?? null)) ?></td>
         <td class="actions-cell" data-label=""><?php $returnTo = 'dashboard'; require __DIR__ . '/partials_payment_actions.php'; ?></td>
       </tr>
     <?php endforeach; ?>

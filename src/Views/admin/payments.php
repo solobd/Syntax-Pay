@@ -32,7 +32,7 @@
       <?php foreach ($payments as $p): ?>
         <tr>
           <td class="nowrap" data-label="ID">#<?= (int) $p['id'] ?></td>
-          <td data-label="Order"><?= e($p['order_id'] ?? '-') ?><span class="sub"><span class="nowrap"><?= e(substr((string) $p['created_at'], 0, 10)) ?></span> <span class="nowrap"><?= e(substr((string) $p['created_at'], 11)) ?></span></span></td>
+          <td data-label="Order"><?= e($p['order_id'] ?? '-') ?><span class="sub nowrap"><?= e(fmt_dt($p['created_at'] ?? null)) ?></span></td>
           <td class="amount" data-label="Amount"><?= e(taka((int) $p['amount_paisa'])) ?></td>
           <td data-label="Method">
             <?php if (!empty($p['method']) && in_array($p['method'], ['bkash', 'nagad', 'rocket', 'upay'], true)): ?>

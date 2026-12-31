@@ -85,7 +85,7 @@ $auditDetailTone = static function (string $key, mixed $value): string {
     <div class="empty-state"><?= sp_icon('audit') ?><p>No audit logs yet.</p></div>
   <?php else: ?>
   <div class="tbl-wrap"><table class="tbl tbl-audit">
-    <colgroup><col style="width:15%"><col style="width:18%"><col style="width:22%"><col style="width:11%"><col style="width:23%"><col style="width:11%"></colgroup>
+    <colgroup><col style="width:17%"><col style="width:13%"><col style="width:20%"><col style="width:12%"><col style="width:25%"><col style="width:13%"></colgroup>
     <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead>
     <tbody>
     <?php foreach ($logs as $log): ?>
@@ -97,7 +97,7 @@ $auditDetailTone = static function (string $key, mixed $value): string {
         }
       ?>
       <tr>
-        <td class="nowrap muted small" data-label="Time"><?= e($log['created_at']) ?></td>
+        <td class="nowrap muted small" data-label="Time"><?= e(fmt_dt($log['created_at'] ?? null)) ?></td>
         <td class="audit-actor" data-label="Actor">
           <span class="audit-actor-type"><?= e($log['actor_type']) ?></span><?php if (!empty($log['actor_id'])): ?><span class="audit-actor-id">#<?= e($log['actor_id']) ?></span><?php endif; ?>
         </td>

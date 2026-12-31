@@ -50,7 +50,7 @@ use SyntaxPay\Core\Session;
         <div class="meta-row" style="margin-bottom:.8rem">
           <strong style="color:var(--navy)">#<?= (int) $sms['id'] ?></strong>
           <span class="badge badge-<?= e($sms['status']) ?>"><?= e($sms['status']) ?></span>
-          <span class="muted small">From: <strong><?= e($sms['sender']) ?></strong> · <?= e($sms['created_at']) ?></span>
+          <span class="muted small">From: <strong><?= e($sms['sender']) ?></strong> · <?= e(fmt_dt($sms['created_at'] ?? null)) ?></span>
           <?php if (!empty($sms['review_reason'])): ?>
             <span class="small" style="color:var(--warn);font-weight:700"><?= e($sms['review_reason']) ?></span>
           <?php endif; ?>

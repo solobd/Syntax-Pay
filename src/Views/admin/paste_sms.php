@@ -127,7 +127,7 @@ $messages = [
           <td class="amount" data-label="Amount"><?= $sms['amount_paisa'] !== null ? e(taka((int) $sms['amount_paisa'])) : '-' ?></td>
           <td data-label="Status"><span class="badge badge-<?= e($sms['status']) ?>"><?= e($sms['status']) ?></span></td>
           <td data-label="Source"><?= e($sms['sender']) ?></td>
-          <td class="nowrap" data-label="Time"><?= e($sms['created_at']) ?></td>
+          <td class="nowrap" data-label="Time"><?= e(fmt_dt($sms['created_at'] ?? null)) ?></td>
           <td class="actions-cell" data-label=""><div class="row-actions">
             <form method="post" action="/admin/sms/<?= (int) $sms['id'] ?>/delete">
               <?= Session::csrfField() ?>

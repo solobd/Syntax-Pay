@@ -144,9 +144,9 @@ $toggle = static function (string $name, bool $on, string $label, string $hint, 
     <dl class="info-list">
       <div><dt>Session lifetime</dt><dd><?= (int) $sessionDays ?> days from sign-in</dd></div>
       <?php if (!empty($loginAt)): ?>
-        <div><dt>This sign-in</dt><dd><?= e(date('d M Y, h:i A', (int) $loginAt)) ?></dd></div>
+        <div><dt>This sign-in</dt><dd><?= e(fmt_dt((int) $loginAt)) ?></dd></div>
         <div><dt>Valid until (approx.)</dt>
-          <dd><?= e(date('d M Y, h:i A', (int) $loginAt + (int) $sessionDays * 86400)) ?></dd></div>
+          <dd><?= e(fmt_dt((int) $loginAt + (int) $sessionDays * 86400)) ?></dd></div>
       <?php endif; ?>
     </dl>
   </section>
@@ -170,7 +170,7 @@ $toggle = static function (string $name, bool $on, string $label, string $hint, 
         <dt>Last run</dt>
         <dd>
           <?php if (!empty($cronLastRunAt)): ?>
-            <?= e(date('d M Y, h:i:s A', strtotime((string) $cronLastRunAt))) ?>
+            <?= e(fmt_dt((string) $cronLastRunAt)) ?>
             <span class="muted">(<?= $cronAge !== null && $cronAge < 60
                 ? 'just now' : (int) floor(max(0, (int) $cronAge) / 60) . ' min ago' ?>)</span>
           <?php else: ?>

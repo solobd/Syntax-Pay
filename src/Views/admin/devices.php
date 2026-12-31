@@ -62,7 +62,7 @@ $pairingBundle = "Server: {$serverUrl}\nPairing code: {$pairingCode}";
         </div>
         <span class="badge <?= (int) $d['is_active'] === 1 ? 'badge-active' : 'badge-revoked' ?>">
           <?= (int) $d['is_active'] === 1 ? 'Active' : 'Revoked' ?></span>
-        <span class="muted small">Last seen: <?= e($d['last_seen_at'] ?? '-') ?></span>
+        <span class="muted small nowrap">Last seen: <?= e(fmt_dt($d['last_seen_at'] ?? null)) ?></span>
         <div class="row-actions spacer">
           <?php if ((int) $d['is_active'] === 1): ?>
           <form method="post" action="/admin/devices/<?= (int) $d['id'] ?>/revoke">

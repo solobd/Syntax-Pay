@@ -91,6 +91,7 @@ $editing = $editing ?? null;
       <div class="empty-state"><?= sp_icon('inbox') ?><p>No webhook deliveries yet.</p></div>
     <?php else: ?>
     <div class="tbl-wrap"><table class="tbl tbl-webhook-logs">
+      <colgroup><col style="width:18%"><col style="width:8%"><col style="width:25%"><col style="width:11%"><col style="width:9%"><col style="width:7%"><col style="width:8%"><col style="width:14%"></colgroup>
       <thead><tr><th>Event</th><th>Payment</th><th>URL</th><th>Status</th><th>Attempts</th><th>HTTP</th><th>Error</th><th>Created</th></tr></thead>
       <tbody>
       <?php foreach ($logs as $log): ?>
@@ -102,7 +103,7 @@ $editing = $editing ?? null;
           <td class="num" data-label="Attempts"><?= (int) $log['attempts'] ?></td>
           <td class="num" data-label="HTTP"><?= e((string) ($log['last_http_code'] ?? '-')) ?></td>
           <td data-label="Error"><?= e($log['last_error'] ?? '-') ?></td>
-          <td class="nowrap muted small" data-label="Created"><?= e($log['created_at']) ?></td>
+          <td class="nowrap muted small" data-label="Created"><?= e(fmt_dt($log['created_at'] ?? null)) ?></td>
         </tr>
       <?php endforeach; ?>
       </tbody>

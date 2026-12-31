@@ -891,7 +891,9 @@ body.modal-open{overflow:hidden}
   .tbl-payments td:nth-child(1){grid-area:id;color:var(--text-3);
     font-size:.78rem;font-weight:700;white-space:nowrap}
   .tbl-payments td:nth-child(2){grid-area:meta;color:var(--text-2);font-size:.8rem}
-  .tbl-payments td:nth-child(2) .sub::before{content:"· "}
+  .tbl-pay-list td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tbl-pay-list td:nth-child(2) .sub{display:block;margin-top:.1rem;
+    font-size:.74rem;color:var(--text-3)}
   .tbl-payments td:nth-child(3){grid-area:amount}
   .tbl-payments td:nth-child(4){grid-area:method}
   .tbl-payments td:nth-child(5){grid-area:trxid;color:var(--text-2);font-weight:600}
@@ -903,7 +905,13 @@ body.modal-open{overflow:hidden}
   .tbl-pay-list td:nth-child(7){justify-self:start}
   .tbl-pay-list td:nth-child(7) .btn{min-height:34px;width:38px;padding:0;border-radius:10px}
   .tbl-payments td:nth-child(2){font-size:.77rem;letter-spacing:-.01em}
-  .tbl-pay-dash td:nth-child(7){font-size:.74rem;white-space:nowrap;color:var(--text-3)}
+  .tbl-pay-dash tbody tr{grid-template-areas:"method amount status status"
+                        "trxid id meta meta"
+                        "extra extra extra extra"
+                        "actions actions actions actions"}
+  .tbl-pay-dash td:nth-child(7){grid-area:extra;justify-self:start;
+    font-size:.76rem;white-space:nowrap;color:var(--text-3)}
+  .tbl-pay-dash td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* review payments */
   .tbl-pay-review tbody tr{grid-template-columns:auto auto minmax(0,1fr) auto;
@@ -939,16 +947,17 @@ body.modal-open{overflow:hidden}
     grid-template-areas:"name status"
                         "key key"
                         "last last"
-                        "created actions"}
+                        "created created"
+                        "actions actions"}
   .tbl-apikeys td:nth-child(1){grid-area:name;font-size:.95rem}
   .tbl-apikeys td:nth-child(2){grid-area:key;color:var(--text-2)}
   .tbl-apikeys td:nth-child(3){grid-area:status;justify-self:end}
-  .tbl-apikeys td:nth-child(4){grid-area:last;font-size:.72rem;letter-spacing:-.01em}
+  .tbl-apikeys td:nth-child(4){grid-area:last;font-size:.78rem}
   .tbl-apikeys td:nth-child(4)::before{content:"Used ";color:var(--text-3);font-weight:700}
-  .tbl-apikeys td:nth-child(5){grid-area:created;font-size:.72rem;letter-spacing:-.01em}
+  .tbl-apikeys td:nth-child(5){grid-area:created;font-size:.78rem}
   .tbl-apikeys td:nth-child(5)::before{content:"Created ";color:var(--text-3);font-weight:700}
-  .tbl-apikeys td:nth-child(6){grid-area:actions;padding-top:0}
-  .tbl-apikeys .row-actions .btn{font-size:.76rem}
+  .tbl-apikeys td:nth-child(6){grid-area:actions}
+  .tbl-apikeys .row-actions .btn{font-size:.82rem;min-height:40px}
 
   /* webhooks */
   .tbl-webhooks tbody tr{grid-template-columns:minmax(0,1fr) auto;
@@ -961,7 +970,8 @@ body.modal-open{overflow:hidden}
 
   /* webhook delivery logs */
   .tbl-webhook-logs tbody tr{grid-template-columns:auto auto minmax(0,1fr) auto;
-    grid-template-areas:"status payment created created"
+    grid-template-areas:"status payment payment payment"
+                        "created created created created"
                         "event event event event"
                         "url url url url"
                         "attempts http error error"}
@@ -977,14 +987,16 @@ body.modal-open{overflow:hidden}
   .tbl-webhook-logs td:nth-child(6){grid-area:http;font-size:.8rem;white-space:nowrap}
   .tbl-webhook-logs td:nth-child(6)::before{content:"HTTP ";color:var(--text-3);font-weight:700}
   .tbl-webhook-logs td:nth-child(7){grid-area:error;color:var(--text-2);font-size:.8rem}
-  .tbl-webhook-logs td:nth-child(8){grid-area:created;justify-self:end;font-size:.74rem;white-space:nowrap}
+  .tbl-webhook-logs td:nth-child(8){grid-area:created;font-size:.76rem;white-space:nowrap}
+  .tbl-webhook-logs td:nth-child(8)::before{content:"Created ";color:var(--text-3);font-weight:700}
 
   /* audit logs */
   .tbl-audit tbody tr{grid-template-columns:auto minmax(0,1fr) auto;
-    grid-template-areas:"action action time"
-                        "actor entity ip"
+    grid-template-areas:"action action action"
+                        "actor time ip"
+                        "entity entity entity"
                         "details details details"}
-  .tbl-audit td:nth-child(1){grid-area:time;justify-self:end;font-size:.74rem;white-space:nowrap}
+  .tbl-audit td:nth-child(1){grid-area:time;justify-self:center;font-size:.74rem;white-space:nowrap}
   .tbl-audit td:nth-child(2){grid-area:actor;font-size:.82rem;white-space:nowrap;color:var(--text-2)}
   .tbl-audit td:nth-child(3){grid-area:action;font-weight:800;color:var(--navy);font-size:.85rem;
     white-space:normal;word-break:break-all}
@@ -997,7 +1009,8 @@ body.modal-open{overflow:hidden}
   .tbl-sms tbody tr{grid-template-columns:auto auto minmax(0,1fr) auto;
     grid-template-areas:"method amount amount status"
                         "trxid id source source"
-                        "time time actions actions"}
+                        "time time time time"
+                        "actions actions actions actions"}
   .tbl-sms td:nth-child(1){grid-area:id;color:var(--text-3);font-size:.78rem;
     font-weight:700;white-space:nowrap}
   .tbl-sms td:nth-child(2){grid-area:method;font-weight:800;color:var(--navy);
@@ -1009,8 +1022,7 @@ body.modal-open{overflow:hidden}
     font-size:.8rem;white-space:nowrap}
   .tbl-sms td:nth-child(6)::before{content:"From ";color:var(--text-3);font-weight:700}
   .tbl-sms td:nth-child(7){grid-area:time;color:var(--text-3);font-size:.76rem;white-space:nowrap}
-  .tbl-sms td:nth-child(8){grid-area:actions;padding-top:0}
-  .tbl-sms .row-actions form:only-child{flex-basis:118px}
+  .tbl-sms td:nth-child(8){grid-area:actions}
 
   /* devices + review SMS cards: tighter, same forms */
   .device-head{gap:.45rem .6rem}
@@ -1094,13 +1106,14 @@ body.modal-open{overflow:hidden}
   /* Audit: action/time, actor/IP, entity, then readable detail chips.
      Long device IDs get their own full-width line, so nothing overlaps. */
   .tbl-audit tbody tr{grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"action time"
+    grid-template-areas:"action action"
                         "actor ip"
+                        "time time"
                         "entity entity"
                         "details details";
     gap:.42rem .7rem;padding:.78rem .85rem}
-  .tbl-audit td:nth-child(1){grid-area:time;justify-self:end;text-align:right;
-    font-size:.72rem;line-height:1.35;white-space:normal}
+  .tbl-audit td:nth-child(1){grid-area:time;justify-self:start;text-align:left;
+    font-size:.76rem;line-height:1.35;white-space:nowrap;color:var(--text-3)}
   .tbl-audit td:nth-child(2){grid-area:actor;white-space:normal;font-size:.84rem}
   .tbl-audit td:nth-child(3){grid-area:action;font-size:.88rem;white-space:normal;
     word-break:break-word}
@@ -1128,3 +1141,29 @@ body.modal-open{overflow:hidden}
 }
 
 .tbl-audit .audit-action{font-size:.86rem;padding-right:.9rem}
+
+/* ---------- v14: date columns + desktop table fit ---------- */
+@media(min-width:769px){
+  .tbl-audit td:nth-child(1){font-size:.84rem;white-space:nowrap}
+  .tbl-apikeys{font-size:.88rem}
+  .tbl-apikeys th,.tbl-apikeys td{padding:.72rem .45rem}
+  .tbl-apikeys .row-actions{flex-wrap:nowrap}
+  .tbl-apikeys .row-actions .btn{padding:.42rem .6rem;font-size:.82rem;white-space:nowrap}
+  .tbl-webhook-logs{font-size:.86rem}
+  .tbl-webhook-logs th,.tbl-webhook-logs td{padding:.68rem .45rem}
+  .tbl-webhook-logs td:nth-child(3){word-break:break-all}
+  .tbl-webhook-logs td:nth-child(8){white-space:nowrap;font-size:.82rem}
+}
+
+@media(min-width:769px){
+  .tbl-apikeys,.tbl-webhook-logs{table-layout:fixed}
+  .tbl-apikeys td:nth-child(1),.tbl-apikeys td:nth-child(2){overflow-wrap:anywhere}
+  .tbl-apikeys td:nth-child(4),.tbl-apikeys td:nth-child(5){font-size:.82rem}
+  .tbl-apikeys .row-actions{gap:.35rem}
+  .tbl-apikeys .row-actions .btn{padding:.4rem .5rem}
+  .tbl-webhook-logs td:nth-child(1){overflow-wrap:anywhere;font-size:.8rem}
+  .tbl-audit .audit-action{font-size:.8rem;padding-right:.4rem;overflow-wrap:anywhere}
+}
+@media(min-width:769px){
+  .tbl-webhook-logs td:nth-child(3){white-space:normal;overflow-wrap:anywhere}
+}

@@ -26,6 +26,29 @@ function now_str(): string
     return date('Y-m-d H:i:s');
 }
 
+/**
+ * Human-readable date/time for display, always in Asia/Dhaka:
+ * "31 Dec 2026, 2:26 PM". Accepts a MySQL DATETIME string (stored in
+ * Asia/Dhaka local time) or a Unix timestamp. Returns '-' when empty
+ * or unparsable, so views never print a raw "2026-12-31 14:26:17".
+ */
+function fmt_dt(string|int|null $value): string
+{
+    if ($value === null || $value === '' || $value === 0 || $value === '0'
+        || str_starts_with((string) $value, '0000-00-00')) {
+        return '-';
+    }
+    $tz = new DateTimeZone('Asia/Dhaka');
+    try {
+        $dt = is_int($value)
+            ? (new DateTimeImmutable('@' . $value))->setTimezone($tz)
+            : new DateTimeImmutable((string) $value, $tz);
+    } catch (Throwable) {
+        return '-';
+    }
+    return $dt->format('j M Y, g:i A');
+}
+
 /** Format integer paisa as taka, e.g. 1550 -> "৳15.50". */
 function taka(int $paisa): string
 {

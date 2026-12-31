@@ -42,6 +42,7 @@ use SyntaxPay\Core\Session;
       <div class="empty-state"><?= sp_icon('key') ?><p>No API keys yet.</p></div>
     <?php else: ?>
     <div class="tbl-wrap"><table class="tbl tbl-apikeys">
+      <colgroup><col style="width:20%"><col style="width:16%"><col style="width:12%"><col style="width:17%"><col style="width:17%"><col style="width:18%"></colgroup>
       <thead><tr><th>Name</th><th>Key</th><th>Status</th><th>Last used</th><th>Created</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($keys as $k): ?>
@@ -50,8 +51,8 @@ use SyntaxPay\Core\Session;
           <td class="mono nowrap" data-label="Key"><?= e($k['key_prefix']) ?>…</td>
           <td data-label="Status"><span class="badge <?= (int) $k['is_active'] === 1 ? 'badge-active' : 'badge-revoked' ?>">
             <?= (int) $k['is_active'] === 1 ? 'Active' : 'Disabled' ?></span></td>
-          <td class="muted small" data-label="Last used"><?php if (!empty($k['last_used_at'])): ?><span class="nowrap"><?= e(substr((string) $k['last_used_at'], 0, 10)) ?></span> <span class="nowrap"><?= e(substr((string) $k['last_used_at'], 11)) ?></span><?php else: ?>-<?php endif; ?></td>
-          <td class="muted small" data-label="Created"><span class="nowrap"><?= e(substr((string) $k['created_at'], 0, 10)) ?></span> <span class="nowrap"><?= e(substr((string) $k['created_at'], 11)) ?></span></td>
+          <td class="muted small nowrap" data-label="Last used"><?= e(fmt_dt($k['last_used_at'] ?? null)) ?></td>
+          <td class="muted small nowrap" data-label="Created"><?= e(fmt_dt($k['created_at'] ?? null)) ?></td>
           <td class="actions-cell" data-label=""><div class="row-actions">
             <form method="post" action="/admin/api-keys/<?= (int) $k['id'] ?>/toggle">
               <?= Session::csrfField() ?>
