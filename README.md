@@ -1,21 +1,64 @@
-# Syntax Pay
+<p align="center">
+  <img src="src/assets/img/logo-transparent.png" alt="Syntax Pay" width="240">
+</p>
 
-<p align="center"><img src="src/assets/img/logo-transparent.png" alt="Syntax Pay" width="220"></p>
+<h1 align="center">Syntax Pay</h1>
 
-Self-hosted, open-source (MIT) payment verification gateway by Syntax Studio BD.
+<p align="center">
+  <strong>Self-hosted payment verification gateway for bKash, Nagad, Rocket and Upay</strong><br>
+  by Syntax Studio BD
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/badge/PHP-8.1%2B-777BB4" alt="PHP 8.1+">
+  <img src="https://img.shields.io/badge/MySQL%20%2F%20MariaDB-supported-4479A1" alt="MySQL / MariaDB">
+  <img src="https://img.shields.io/badge/hosting-shared%20hosting-blue" alt="Shared hosting">
+</p>
 
 The customer sends money via bKash / Nagad / Rocket / Upay, an SMS arrives on
 the merchant phone, the companion app forwards it to this server, the server
 matches method + merchant account + TrxID + amount, and once verified it
-notifies the integrating site through an HMAC-signed webhook. It works with any system
-through a generic REST API — nothing is hardcoded to a specific site.
+notifies the integrating site through an HMAC-signed webhook. It works with
+any system through a generic REST API — nothing is hardcoded to a specific
+site. No Composer, no Node, no daemons: ordinary PHP/MySQL shared hosting is
+enough.
 
 > The design was inspired by PipraPay. No PipraPay code, schema or
 > templates are used.
 
-## Status
+## Screenshots
 
-Server side is complete:
+<p align="center">
+  <img src="docs/screenshots/checkout-mobile.png" alt="Checkout page on mobile" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/dashboard-mobile.png" alt="Admin dashboard on mobile" width="300">
+</p>
+
+<p align="center"><em>Checkout page (Bengali/English) and admin dashboard on mobile. Sample data.</em></p>
+
+![Checkout page on desktop](docs/screenshots/checkout-desktop.png)
+
+*Checkout page on desktop — method cards, exact amount, countdown and TrxID submission.*
+
+![Admin dashboard](docs/screenshots/dashboard-desktop.png)
+
+*Admin dashboard — verified totals, pending payments and recent activity.*
+
+![Payments](docs/screenshots/payments-desktop.png)
+
+*Payments — filter, search and manual verify / reject / expire / delete actions.*
+
+![Documentation](docs/screenshots/documentation-desktop.png)
+
+*Built-in integration documentation with copyable curl and PHP examples.*
+
+![Settings](docs/screenshots/settings-desktop.png)
+
+*Settings — site options, checkout expiry, method toggles and maintenance mode.*
+
+## Features
+
 
 - Installer (creates database + admin, then locks itself)
 - Admin panel: dashboard, payments, review queue, Paste SMS, gateway
