@@ -1,15 +1,41 @@
 <?php
 use SyntaxPay\Core\Session;
-/** Expects: $devices, $accounts, $deviceAccounts (deviceId => [accountIds]), $pairingCode (?string) */
+/** Expects: $devices, $accounts, $deviceAccounts (deviceId => [accountIds]), $pairingCode (?string), $baseUrl */
+$serverUrl = rtrim((string) ($baseUrl ?? ''), '/');
+$pairingBundle = "Server: {$serverUrl}\nPairing code: {$pairingCode}";
 ?>
 <?php if (!empty($pairingCode)): ?>
-  <div class="key-banner">
-    <h3><?= sp_icon('key') ?> Pairing code — valid 10 minutes, single use</h3>
-    <div class="copy-row">
-      <span class="mono pairing-code"><?= e($pairingCode) ?></span>
-      <button class="btn btn-ghost btn-sm" type="button" data-copy="<?= e($pairingCode) ?>"><?= sp_icon('copy') ?> Copy</button>
+  <div class="key-banner pairing-banner">
+    <div class="pairing-banner-head">
+      <div>
+        <h3><?= sp_icon('key') ?> Pairing code ready</h3>
+        <p>Valid 10 minutes, single use. Enter the server address and code in the Syntax Pay companion app.</p>
+      </div>
+      <span class="pairing-expiry"><?= sp_icon('clock') ?> 10 min</span>
     </div>
-    <p class="small muted" style="margin:.7rem 0 0">Enter it in the Syntax Pay companion app, together with this site address.</p>
+    <div class="pairing-fields">
+      <div class="pairing-field">
+        <span class="pairing-field-label"><?= sp_icon('globe') ?> Server address</span>
+        <div class="copy-row">
+          <span class="mono pairing-server"><?= e($serverUrl) ?></span>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="<?= e($serverUrl) ?>"
+                  data-copy-message="Server address copied"><?= sp_icon('copy') ?> Copy link</button>
+        </div>
+      </div>
+      <div class="pairing-field">
+        <span class="pairing-field-label"><?= sp_icon('key') ?> Pairing code</span>
+        <div class="copy-row">
+          <span class="mono pairing-code"><?= e($pairingCode) ?></span>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="<?= e($pairingCode) ?>"
+                  data-copy-message="Pairing code copied"><?= sp_icon('copy') ?> Copy code</button>
+        </div>
+      </div>
+    </div>
+    <div class="pairing-banner-foot">
+      <p>Copy both together if you want to paste or send them as one block.</p>
+      <button class="btn btn-primary btn-sm" type="button" data-copy="<?= e($pairingBundle) ?>"
+              data-copy-message="Server address and pairing code copied"><?= sp_icon('copy') ?> Copy both</button>
+    </div>
   </div>
 <?php endif; ?>
 <div class="stack">

@@ -489,6 +489,7 @@ final class AdminController extends BaseController
             'accounts' => GatewayAccountRepository::all(),
             'deviceAccounts' => $deviceAccounts,
             'pairingCode' => Session::flash('pairing_code'),
+            'baseUrl' => Config::baseUrl(),
         ]);
     }
 

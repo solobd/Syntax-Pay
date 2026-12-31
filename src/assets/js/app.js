@@ -1,4 +1,25 @@
 // Syntax Pay small helpers: copy buttons, action modal, checkout polling.
+function showCopyToast(message) {
+  var oldToast = document.querySelector('[data-copy-toast]');
+  if (oldToast) oldToast.remove();
+  var toast = document.createElement('div');
+  toast.className = 'toast copy-toast';
+  toast.setAttribute('data-copy-toast', '');
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  toast.innerHTML = '<span class="toast-ic" aria-hidden="true">'
+    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M20 6 9 17l-5-5"/></svg></span>'
+    + '<span class="toast-text"></span>';
+  toast.querySelector('.toast-text').textContent = message || 'Copied to clipboard';
+  document.body.appendChild(toast);
+  setTimeout(function () {
+    toast.classList.add('hide');
+    setTimeout(function () { toast.remove(); }, 300);
+  }, 2600);
+}
+
 document.addEventListener('click', function (event) {
   var copyBtn = event.target.closest('[data-copy]');
   if (copyBtn) {
@@ -6,6 +27,7 @@ document.addEventListener('click', function (event) {
     function done() {
       var old = copyBtn.innerHTML;
       copyBtn.textContent = copyBtn.getAttribute('data-copied') || 'Copied';
+      showCopyToast(copyBtn.getAttribute('data-copy-message'));
       setTimeout(function () { copyBtn.innerHTML = old; }, 1500);
     }
     if (navigator.clipboard && window.isSecureContext) {

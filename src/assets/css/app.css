@@ -1042,3 +1042,89 @@ body.modal-open{overflow:hidden}
   .row-actions .btn svg{display:none}
   .tbl-apikeys td:nth-child(4),.tbl-apikeys td:nth-child(5){font-size:.7rem}
 }
+
+/* ---------- audit details + pairing copy card ---------- */
+.tbl-audit{min-width:0;table-layout:fixed}
+.tbl-audit th,.tbl-audit td{padding:.8rem .6rem}
+.audit-entity>span:first-child{white-space:nowrap}
+.tbl-audit td{vertical-align:top}
+.audit-actor,.audit-entity{min-width:0;overflow-wrap:anywhere}
+.audit-actor-type,.audit-entity>span:first-child{font-weight:700;color:var(--navy)}
+.audit-actor-id,.audit-entity-id{display:block;margin-top:.12rem;color:var(--text-3);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.76rem;
+  overflow-wrap:anywhere;word-break:break-all}
+.audit-action{font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.audit-details{min-width:220px}
+.audit-chips{display:flex;flex-wrap:wrap;gap:.38rem;min-width:0}
+.audit-chip{display:inline-flex;align-items:flex-start;gap:.38rem;max-width:100%;
+  padding:.28rem .55rem;border:1px solid var(--border);border-radius:999px;
+  background:var(--surface-2);color:var(--text-2);font-size:.78rem;line-height:1.35}
+.audit-chip-key{font-weight:800;color:var(--text-3);white-space:nowrap}
+.audit-chip-value{font-weight:700;color:var(--navy);overflow-wrap:anywhere;word-break:break-word}
+.audit-chip-method{background:var(--brand-soft);border-color:#c7d7fe}
+.audit-chip-ok{background:var(--ok-soft);border-color:#a7e8c9}
+.audit-chip-warn{background:#fff7e6;border-color:#f3ddae}
+.audit-chip-danger{background:#fef2f2;border-color:#fecaca}
+.audit-detail-text{overflow-wrap:anywhere;word-break:break-word;color:var(--text-2)}
+
+.pairing-banner{overflow:hidden}
+.pairing-banner-head{display:flex;align-items:flex-start;justify-content:space-between;
+  gap:1rem;margin-bottom:1rem}
+.pairing-banner-head h3{margin-bottom:.3rem}
+.pairing-banner-head p{margin:0;color:#7c5a16;font-size:.92rem;line-height:1.5}
+.pairing-expiry{display:inline-flex;align-items:center;gap:.35rem;flex-shrink:0;
+  padding:.38rem .7rem;border:1px solid #f3ddae;border-radius:999px;background:#fff;
+  color:#92400e;font-size:.8rem;font-weight:800;white-space:nowrap}
+.pairing-expiry svg{width:15px;height:15px}
+.pairing-fields{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:.85rem}
+.pairing-field{min-width:0}
+.pairing-field-label{display:flex;align-items:center;gap:.4rem;margin:0 0 .45rem;
+  color:#7c5a16;font-size:.8rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.pairing-field-label svg{width:15px;height:15px}
+.pairing-field .copy-row{min-height:54px}
+.pairing-server{font-size:.98rem;font-weight:800;color:var(--navy);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pairing-banner-foot{display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid rgba(217,164,65,.35)}
+.pairing-banner-foot p{margin:0;color:#7c5a16;font-size:.9rem}
+.pairing-banner-foot .btn{flex-shrink:0}
+.copy-toast{z-index:120}
+
+@media(max-width:768px){
+  /* Audit: action/time, actor/IP, entity, then readable detail chips.
+     Long device IDs get their own full-width line, so nothing overlaps. */
+  .tbl-audit tbody tr{grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"action time"
+                        "actor ip"
+                        "entity entity"
+                        "details details";
+    gap:.42rem .7rem;padding:.78rem .85rem}
+  .tbl-audit td:nth-child(1){grid-area:time;justify-self:end;text-align:right;
+    font-size:.72rem;line-height:1.35;white-space:normal}
+  .tbl-audit td:nth-child(2){grid-area:actor;white-space:normal;font-size:.84rem}
+  .tbl-audit td:nth-child(3){grid-area:action;font-size:.88rem;white-space:normal;
+    word-break:break-word}
+  .tbl-audit td:nth-child(4){grid-area:entity;font-size:.84rem}
+  .tbl-audit td:nth-child(5){grid-area:details;min-width:0;font-size:.8rem;
+    white-space:normal;word-break:normal;padding-top:.15rem}
+  .tbl-audit td:nth-child(6){grid-area:ip;justify-self:end;text-align:right;
+    font-size:.76rem;white-space:nowrap}
+  .audit-actor-id,.audit-entity-id{display:inline;margin:0 0 0 .35rem;font-size:.76rem}
+  .audit-chip{font-size:.76rem;padding:.3rem .55rem}
+
+  .pairing-banner{padding:1rem}
+  .pairing-banner-head{gap:.7rem}
+  .pairing-fields{grid-template-columns:1fr;gap:.8rem}
+  .pairing-field .copy-row{min-height:52px}
+  .key-banner .copy-row .mono.pairing-server{overflow-x:visible;font-size:.88rem;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-all;line-height:1.4}
+  .pairing-banner-foot{align-items:stretch;flex-direction:column;gap:.7rem}
+  .pairing-banner-foot .btn{width:100%;min-height:44px}
+}
+@media(max-width:400px){
+  .pairing-expiry{padding:.32rem .55rem;font-size:.74rem}
+  .pairing-field .copy-row{padding:.5rem;gap:.45rem}
+  .pairing-field .copy-row .btn{padding:.45rem .55rem;font-size:.8rem}
+  .audit-chip{max-width:100%}
+}
+
+.tbl-audit .audit-action{font-size:.86rem;padding-right:.9rem}
