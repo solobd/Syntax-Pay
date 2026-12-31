@@ -93,9 +93,45 @@ enough.
   queued webhook deliveries are cancelled, and every action is
   audit-logged with a snapshot of what was removed
 
-Only the Android companion app is still to be built. Everything it needs
-from the server (pairing, sender ID list, signed SMS submission, config
-refresh, revoke) is ready — see "Companion app contract" below.
+## Android companion app
+
+The merchant phone runs the **Syntax Pay Companion** Android app. When a
+money-received SMS from bKash, Nagad, Rocket or Upay arrives on that
+phone, the app forwards it to the Syntax Pay server with a signed
+request, and the server verifies the matching payment automatically.
+Only new SMS from the approved payment sender IDs are forwarded — the
+existing inbox is never read or uploaded. Forwarding can be switched
+off inside the app at any time; while it is off, no SMS leaves the
+phone.
+
+**Download:** [Syntax-Pay-Companion-v6.0.0.apk](https://github.com/solobd/Syntax-Pay/releases/download/v1.0.3/Syntax-Pay-Companion-v6.0.0.apk)
+(5.4 MB, Android 8.0 or newer) — also listed on the
+[Releases](https://github.com/solobd/Syntax-Pay/releases) page.
+
+Install and pair:
+
+1. Download the APK on the merchant phone and install it. Android may
+   ask to allow installs from the browser or file manager — this is
+   normal for an APK installed outside Google Play, because Play
+   restricts SMS permissions.
+2. In the Syntax Pay admin panel, open **Devices** and generate a
+   pairing code (valid for 10 minutes, single use). The page shows the
+   server address and the code together, with copy buttons.
+3. Open the app, enter the server address and the pairing code, and
+   grant the SMS and notification permissions when asked. The SMS
+   permission is needed so the app can detect incoming payment SMS;
+   the notification permission is used for the forwarding status and
+   delivery results.
+4. In admin **Devices**, tick the trusted gateway accounts for that
+   phone. SMS from a trusted account can verify payments; anything
+   else waits in the Review Queue.
+5. Keep the phone online and exclude the app from battery
+   optimisation, so Android does not stop it in the background. The
+   app shows connection status, last sync and pending count, queues
+   SMS while offline and retries automatically.
+
+Without the companion app, payments can still be verified from admin
+**Paste SMS** by submitting the merchant phone SMS there.
 
 ## Requirements
 
@@ -131,8 +167,9 @@ refresh, revoke) is ready — see "Companion app contract" below.
    Cron expires overdue payments and retries failed webhooks
    (after 1m, 5m, 15m, 1h, 6h).
 5. In admin, add gateway accounts (bKash/Nagad/Rocket/Upay numbers),
-   create a webhook, create an API key, and pair the merchant phone from
-   **Devices** when the companion app is ready.
+   create a webhook, create an API key, and pair the merchant phone
+   from **Devices** with the Android companion app (see
+   "Android companion app" above).
 6. Without the companion app, payments can be verified from
    **Paste SMS** by submitting the merchant phone SMS there.
 7. The admin **Documentation** page contains the integration reference;
