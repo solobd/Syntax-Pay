@@ -1,0 +1,11 @@
+{
+  "id": "upay",
+  "name": "Upay",
+  "color": "#FFC600",
+  "logo": "img/gateways/upay.jpg",
+  "sender_ids": [
+    "upay"
+  ],
+  "class": "SyntaxPay\\Plugins\\UpayPlugin",
+  "file": "UpayPlugin.php"
+}

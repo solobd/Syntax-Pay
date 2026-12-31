@@ -1,0 +1,12 @@
+{
+  "id": "bkash",
+  "name": "bKash",
+  "color": "#E2136E",
+  "logo": "img/gateways/bkash.jpg",
+  "sender_ids": [
+    "bKash",
+    "16247"
+  ],
+  "class": "SyntaxPay\\Plugins\\BkashPlugin",
+  "file": "BkashPlugin.php"
+}

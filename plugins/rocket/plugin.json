@@ -1,0 +1,12 @@
+{
+  "id": "rocket",
+  "name": "Rocket",
+  "color": "#8C3494",
+  "logo": "img/gateways/rocket.jpg",
+  "sender_ids": [
+    "16216",
+    "Rocket"
+  ],
+  "class": "SyntaxPay\\Plugins\\RocketPlugin",
+  "file": "RocketPlugin.php"
+}

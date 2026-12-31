@@ -1,0 +1,11 @@
+{
+  "id": "nagad",
+  "name": "Nagad",
+  "color": "#EE4023",
+  "logo": "img/gateways/nagad.jpg",
+  "sender_ids": [
+    "Nagad"
+  ],
+  "class": "SyntaxPay\\Plugins\\NagadPlugin",
+  "file": "NagadPlugin.php"
+}

@@ -1,0 +1,6 @@
+# Safety net when the document root cannot be pointed at public/.
+# Prefer setting the document root to the public/ folder.
+RewriteEngine On
+RewriteRule ^(src|config|database|cron|plugins|storage)/ - [F,L]
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]

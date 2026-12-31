@@ -1,0 +1,11 @@
+config/config.php
+config/install.lock
+storage/logs/*
+!storage/logs/.gitkeep
+*.zip
+storage/sessions/*
+!storage/sessions/.htaccess
+!storage/sessions/index.html
+.env
+*.log
+config/*.lock
