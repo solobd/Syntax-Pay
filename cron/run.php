@@ -35,7 +35,7 @@ if (!Config::installed()) {
 Config::load();
 
 if (PHP_SAPI !== 'cli') {
-    $given = (string) ($_GET['key'] ?? '');
+    $given = (string) ($_SERVER['HTTP_X_CRON_KEY'] ?? ($_GET['key'] ?? ''));
     $expected = (string) Config::get('cron_key', '');
     if ($expected === '' || !hash_equals($expected, $given)) {
         http_response_code(403);

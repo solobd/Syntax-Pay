@@ -27,6 +27,11 @@ use SyntaxPay\Core\View;
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; "
+    . "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+    . "connect-src 'self'; form-action 'self'; base-uri 'self'; "
+    . "frame-ancestors 'self'; object-src 'none'");
 if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
     header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
 }
@@ -146,7 +151,9 @@ try {
 
     // Web cron trigger (key protected)
     } elseif ($path === '/cron/run' && $method === 'GET') {
-        $given = (string) ($_GET['key'] ?? '');
+        // Header preferred (query strings end up in server logs);
+        // ?key= still works for web-cron services that cannot set headers.
+        $given = (string) ($_SERVER['HTTP_X_CRON_KEY'] ?? ($_GET['key'] ?? ''));
         $expected = (string) Config::get('cron_key', '');
         if ($expected === '' || !hash_equals($expected, $given)) {
             http_response_code(403);

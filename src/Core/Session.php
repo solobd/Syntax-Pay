@@ -29,6 +29,11 @@ final class Session
         // folder is not writable we fall back to the server default path.
         ini_set('session.gc_maxlifetime', (string) self::LIFETIME);
         ini_set('session.cookie_lifetime', (string) self::LIFETIME);
+        // Only accept session ids this server issued (no fixation with
+        // an attacker-chosen id), and only from the cookie.
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.cookie_httponly', '1');
         $savePath = dirname(__DIR__, 2) . '/storage/sessions';
         if (!is_dir($savePath)) {
             @mkdir($savePath, 0700, true);
@@ -57,7 +62,18 @@ final class Session
     public static function userId(): ?int
     {
         self::start();
-        return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+        if (!isset($_SESSION['user_id'])) {
+            return null;
+        }
+        // Absolute expiry: a login is valid for LIFETIME from sign-in,
+        // however active it stays. A stolen cookie cannot be kept
+        // alive forever by using it.
+        $loginAt = (int) ($_SESSION['login_at'] ?? 0);
+        if ($loginAt <= 0 || time() - $loginAt > self::LIFETIME) {
+            self::logout();
+            return null;
+        }
+        return (int) $_SESSION['user_id'];
     }
 
     public static function login(int $userId): void

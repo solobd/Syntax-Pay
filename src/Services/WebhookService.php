@@ -74,7 +74,9 @@ final class WebhookService
             ]);
             return false;
         }
-        $ssrfError = SsrfGuard::validateWebhookUrl((string) $log['url']);
+        // Validate and pin the IP, so DNS cannot change between the
+        // SSRF check and the connection (rebinding).
+        [$resolveEntries, $ssrfError] = SsrfGuard::pinnedResolve((string) $log['url']);
         if ($ssrfError !== null) {
             WebhookRepository::updateLog($logId, [
                 'status' => 'failed', 'attempts' => $attempts, 'last_error' => $ssrfError,
@@ -84,13 +86,25 @@ final class WebhookService
         $timestamp = (string) time();
         $signature = Crypto::hmac($secret, $timestamp . '.' . (string) $log['payload']);
         $ch = curl_init((string) $log['url']);
+        $responseBytes = 0;
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => (string) $log['payload'],
-            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_RETURNTRANSFER => false,
+            // Discard the response body (only the status code matters)
+            // and stop reading after 64 KB so a hostile endpoint
+            // cannot exhaust memory with an endless reply.
+            CURLOPT_WRITEFUNCTION => static function ($ch, string $chunk) use (&$responseBytes): int {
+                $responseBytes += strlen($chunk);
+                return $responseBytes > 65536 ? 0 : strlen($chunk);
+            },
             CURLOPT_TIMEOUT => 10,
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_RESOLVE => $resolveEntries ?? [],
             CURLOPT_HTTPHEADER => [
                 'Content-Type: application/json',
                 'X-SyntaxPay-Event: payment.verified',
@@ -102,6 +116,10 @@ final class WebhookService
         $httpCode = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $curlError = curl_error($ch);
         curl_close($ch);
+        if ($responseBytes > 65536) {
+            $response = false;
+            $curlError = 'Webhook response too large';
+        }
 
         if ($response !== false && $httpCode >= 200 && $httpCode < 300) {
             WebhookRepository::updateLog($logId, [

@@ -9,3 +9,4 @@ storage/sessions/*
 .env
 *.log
 config/*.lock
+!storage/logs/index.html

@@ -22,15 +22,20 @@ final class AuthController extends BaseController
     public static function login(): void
     {
         self::verifyCsrfOrFail();
-        $email = trim((string) ($_POST['email'] ?? ''));
-        $password = (string) ($_POST['password'] ?? '');
+        $email = substr(trim((string) ($_POST['email'] ?? '')), 0, 190);
+        $password = substr((string) ($_POST['password'] ?? ''), 0, 1024);
         if (!RateLimiter::hit('login:' . client_ip(), 10, 600)) {
             View::render('login', ['error' => 'Too many attempts. Try again in a few minutes.', 'email' => $email]);
             return;
         }
         $user = UserRepository::findByEmail($email);
-        if ($user === null || (int) $user['is_active'] !== 1
-            || !password_verify($password, (string) $user['password_hash'])) {
+        // Verify against a dummy hash when the email is unknown, so
+        // response timing does not reveal which emails exist.
+        $hash = $user !== null
+            ? (string) $user['password_hash']
+            : '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+        $passwordOk = password_verify($password, $hash);
+        if ($user === null || (int) $user['is_active'] !== 1 || !$passwordOk) {
             AuditRepository::log('admin', null, 'admin.login_failed', 'user', null, ['email' => $email]);
             View::render('login', ['error' => 'Email or password is incorrect.', 'email' => $email]);
             return;

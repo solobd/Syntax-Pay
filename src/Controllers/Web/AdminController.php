@@ -575,6 +575,9 @@ final class AdminController extends BaseController
             self::flashRedirect('/admin/webhooks', 'error', $error);
         }
         $secret = trim((string) ($_POST['secret'] ?? ''));
+        if ($secret !== '' && strlen($secret) < 16) {
+            self::flashRedirect('/admin/webhooks', 'error', 'Webhook secret must be at least 16 characters, or leave it empty to generate one.');
+        }
         $generated = false;
         if ($secret === '') {
             $secret = 'whsec_' . random_token(24);
@@ -600,6 +603,9 @@ final class AdminController extends BaseController
             self::flashRedirect('/admin/webhooks?edit=' . $id, 'error', $error);
         }
         $secret = trim((string) ($_POST['secret'] ?? ''));
+        if ($secret !== '' && strlen($secret) < 16) {
+            self::flashRedirect('/admin/webhooks?edit=' . $id, 'error', 'Webhook secret must be at least 16 characters, or leave it empty to keep the current one.');
+        }
         WebhookRepository::update(
             $id, $name, $url,
             $secret !== '' ? Crypto::encrypt($secret) : null,
@@ -663,8 +669,8 @@ final class AdminController extends BaseController
         if ($siteName === '' || mb_strlen($siteName) > 80) {
             self::flashRedirect('/admin/settings', 'error', 'Site name is required (max 80 characters).');
         }
-        if ($siteUrl !== '' && !preg_match('#^https?://[^/\s]+#', $siteUrl)) {
-            self::flashRedirect('/admin/settings', 'error', 'Site URL must start with http:// or https://');
+        if ($siteUrl !== '' && !Config::isValidBaseUrl($siteUrl)) {
+            self::flashRedirect('/admin/settings', 'error', 'Site URL must be a valid http:// or https:// address without credentials');
         }
         if ($expiry < 5 || $expiry > 1440) {
             self::flashRedirect('/admin/settings', 'error', 'Checkout expiry must be between 5 and 1440 minutes.');

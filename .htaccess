@@ -1,6 +1,11 @@
 # Safety net when the document root cannot be pointed at public/.
 # Prefer setting the document root to the public/ folder.
 RewriteEngine On
-RewriteRule ^(src|config|database|cron|plugins|storage)/ - [F,L]
+# Private folders and dotfiles (.git, .env, ...) are never served.
+# .well-known stays reachable for certificate (ACME) checks.
+RewriteRule ^(src|config|database|cron|plugins|storage|examples)/ - [F,L]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(README\.md|LICENSE)$ - [F,L]
 RewriteCond %{REQUEST_URI} !^/public/
 RewriteRule ^(.*)$ public/$1 [L]

@@ -42,9 +42,20 @@ final class ApiController
         self::json($status, ['ok' => false, 'error' => ['code' => $code, 'message' => $message]]);
     }
 
+    /** Raw request body, capped so a huge payload cannot exhaust memory/storage. */
+    private static function rawBody(): ?string
+    {
+        $raw = (string) file_get_contents('php://input', false, null, 0, 65537);
+        return strlen($raw) > 65536 ? null : $raw;
+    }
+
     private static function body(): array
     {
-        $raw = (string) file_get_contents('php://input');
+        $raw = self::rawBody();
+        if ($raw === null) {
+            self::error(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
+            exit;
+        }
         $decoded = json_decode($raw, true);
         return is_array($decoded) ? $decoded : [];
     }
@@ -59,6 +70,11 @@ final class ApiController
         }
         $key = ApiKeyRepository::findByPlainKey(trim($m[1]));
         if ($key === null) {
+            // Slow down key guessing from one address.
+            if (!RateLimiter::hit('api-auth-fail:' . client_ip(), 60, 600)) {
+                self::error(429, 'RATE_LIMITED', 'Too many failed attempts');
+                return null;
+            }
             self::error(401, 'UNAUTHORIZED', 'Invalid API key');
             return null;
         }
@@ -94,7 +110,7 @@ final class ApiController
     {
         self::ok([
             'name' => SettingsRepository::siteName(),
-            'version' => '1.4.0',
+            'version' => '1.4.1',
             'status' => SettingsRepository::maintenanceMode() ? 'maintenance' : 'ok',
             'time' => date('c'),
         ]);
@@ -118,7 +134,7 @@ final class ApiController
         } elseif (isset($input['amount_taka'])) {
             $amountPaisa = paisa_from_taka((string) $input['amount_taka']);
         }
-        if ($amountPaisa === null || $amountPaisa <= 0) {
+        if ($amountPaisa === null || $amountPaisa <= 0 || $amountPaisa > 100000000000) {
             self::error(400, 'VALIDATION', 'amount_paisa must be a positive integer (or send amount_taka as a string)');
             return;
         }
@@ -176,8 +192,8 @@ final class ApiController
         $webhookUrl = null;
         $webhookSecretEnc = null;
         if (!empty($input['webhook_url'])) {
-            if (empty($input['webhook_secret'])) {
-                self::error(400, 'VALIDATION', 'webhook_secret is required with webhook_url');
+            if (empty($input['webhook_secret']) || strlen((string) $input['webhook_secret']) < 16) {
+                self::error(400, 'VALIDATION', 'webhook_secret is required with webhook_url and must be at least 16 characters');
                 return;
             }
             $err = SsrfGuard::validateWebhookUrl((string) $input['webhook_url']);
@@ -310,7 +326,11 @@ final class ApiController
         }
         $expected = Crypto::hmac($secret, $timestamp . '.' . $nonce . '.' . $raw);
         if (!Crypto::equals($expected, strtolower($signature))) {
-            AuditRepository::log('device', $devicePublicId, 'device.bad_signature', 'device', (string) $device['id']);
+            // Rate-limit the audit write too, so bad signatures cannot
+            // be used to fill the audit log.
+            if (RateLimiter::hit('device-bad-sig:' . $device['id'] . ':' . client_ip(), 30, 600)) {
+                AuditRepository::log('device', $devicePublicId, 'device.bad_signature', 'device', (string) $device['id']);
+            }
             self::error(401, 'BAD_SIGNATURE', 'Signature verification failed');
             return null;
         }
@@ -363,7 +383,11 @@ final class ApiController
 
     public static function submitSms(): void
     {
-        $raw = (string) file_get_contents('php://input');
+        $raw = self::rawBody();
+        if ($raw === null) {
+            self::error(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
+            return;
+        }
         $device = self::requireDevice($raw);
         if ($device === null) {
             return;
@@ -380,7 +404,11 @@ final class ApiController
         }
         $sender = substr((string) $input['sender'], 0, 40);
         $body = (string) $input['body'];
-        $clientId = isset($input['client_id']) ? (string) $input['client_id'] : '';
+        if (strlen($body) > 2000) {
+            self::error(400, 'VALIDATION', 'SMS body is too long');
+            return;
+        }
+        $clientId = isset($input['client_id']) ? substr((string) $input['client_id'], 0, 80) : '';
         $receivedAt = isset($input['received_at']) && is_numeric($input['received_at'])
             ? date('Y-m-d H:i:s', (int) $input['received_at']) : null;
         DeviceRepository::markSeen((int) $device['id']);

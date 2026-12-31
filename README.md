@@ -67,18 +67,23 @@ refresh, revoke) is ready — see "Companion app contract" below.
    Example: subdomain `pay.example.com` with document root
    `/home/USER/pay/public`, files extracted into `/home/USER/pay/`.
 2. Create a MySQL database and user in the hosting panel.
-3. Open `https://pay.example.com/install` and complete the installer.
-   It creates the tables and admin account, writes `config/config.php`
-   and locks itself.
+3. Open `https://pay.example.com/install` and complete the installer
+   **immediately after uploading** — until installation finishes, the
+   installer is open to whoever reaches it first. It creates the tables
+   and admin account, writes `config/config.php` and locks itself.
+   Use a long, unique admin password. To reinstall deliberately, delete
+   both `config/config.php` and `config/install.lock` by hand first.
 4. Add a cron job **every minute**:
 
    ```
    php /home/USER/pay/cron/run.php
    ```
 
-   Or call the web trigger from a cron service:
-   `https://pay.example.com/cron/run?key=CRON_KEY`
-   (the key is in `config/config.php`).
+   Or call the web trigger from a cron service, sending the key from
+   `config/config.php` in an `X-Cron-Key` header (preferred, because
+   query strings are written to server logs):
+   `https://pay.example.com/cron/run` — `?key=CRON_KEY` also works for
+   services that cannot set headers.
 
    Cron expires overdue payments and retries failed webhooks
    (after 1m, 5m, 15m, 1h, 6h).
@@ -276,8 +281,11 @@ Headers: `X-SyntaxPay-Event: payment.verified`,
 Answer any 2xx quickly. Failed deliveries retry via cron after
 1m, 5m, 15m, 1h, 6h, then are marked failed (see admin → Webhooks).
 Treat `event_id` as an idempotency key: never credit twice.
-Webhook URLs must be HTTPS and point to a public address (SSRF-checked
-at save and at send time). See `examples/webhook-receiver.php` for a
+Webhook URLs must be HTTPS on the standard port (443) and point to a
+public address; private, reserved and IPv4-mapped addresses are
+rejected, and delivery pins the validated IP so DNS cannot change
+between check and connection. Custom webhook secrets must be at least
+16 characters. See `examples/webhook-receiver.php` for a
 complete sample receiver for PHP systems.
 
 ## SMS parsers
@@ -310,8 +318,23 @@ SMS from a personal number cannot auto-verify a payment.
   outside the web root. Never commit or share `config/config.php`.
 - Device pairing codes are single-use and expire in 10 minutes; devices can
   be revoked. HMAC + timestamp + nonce blocks replay.
-- CSRF tokens, rate limiting, secure session cookies, SSRF-checked webhooks.
+- CSRF tokens on every admin/checkout form, output escaping everywhere,
+  prepared statements for every query (no string-built SQL with input).
+- Rate limiting on login, checkout TrxID submission, pairing, API keys
+  and device SMS; request bodies are size-capped.
+- Admin session cookie is HttpOnly, SameSite=Lax, Secure on HTTPS, with
+  strict session-id mode and a hard 30-day expiry from sign-in.
+- Security headers on every response, including a Content-Security-Policy
+  that only allows this site's own scripts/styles.
+- The installer stays locked while either `config/config.php` or
+  `config/install.lock` exists, and installer errors do not expose
+  database details.
 - Secrets are never written to logs; admin actions are audit-logged.
+- The code being public does not expose a live site: every secret
+  (database password, encryption key, cron key, API keys, webhook and
+  device secrets, admin password hash) is generated per installation
+  and lives only on that server. Keep `config/config.php` backed up
+  privately, keep HTTPS on, and apply updates promptly.
 
 ## License
 
